@@ -1125,7 +1125,7 @@ if(canvas){
   scene.add(new THREE.HemisphereLight(0xe5f5ff,0x29435a,2.1));
   const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(4,6,7);scene.add(key);
   const fill=new THREE.DirectionalLight(0x62c9c0,1.1);fill.position.set(-5,-2,3);scene.add(fill);
-  const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.07;controls.minDistance=4;controls.maxDistance=13;
+  const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.07;controls.minDistance=4;controls.maxDistance=13;controls.enabled=false;
   const root=new THREE.Group();scene.add(root);
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let pickables=[],spin=false,activeModel='respiratory';
   const mat=(color,roughness=.55)=>new THREE.MeshStandardMaterial({color,roughness,metalness:.02});
@@ -1212,8 +1212,12 @@ if(canvas){
   document.querySelectorAll('#lab3d-models button').forEach(b=>b.addEventListener('click',()=>selectModel(b.dataset.model)));
   document.getElementById('lab3d-reset').addEventListener('click',()=>{camera.position.set(0,0,(activeModel==='neuron'||activeModel==='tropisms')?8:7.2);controls.target.set(0,0,0);controls.update();});
   document.getElementById('lab3d-spin').addEventListener('click',e=>{spin=!spin;e.currentTarget.setAttribute('aria-pressed',String(spin));e.currentTarget.textContent='Auto rotate: '+(spin?'On':'Off');});
-  let down=null;canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};});
-  canvas.addEventListener('pointerup',e=>{if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(moved>7)return;const r=canvas.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(pickables,false);if(hits.length){const o=hits[0].object;document.getElementById('lab3d-name').textContent=o.userData.name;document.getElementById('lab3d-desc').textContent=o.userData.description;document.getElementById('lab3d-zh').textContent=o.userData.zh;pickables.forEach(m=>m.material.emissive?.setHex(0x000000));if(o.material.emissive)o.material.emissive.setHex(0x244c42);}});
+  let drag=null;canvas.style.touchAction='none';
+  canvas.addEventListener('pointerdown',e=>{drag={startX:e.clientX,startY:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false};try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
+  canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.lastX,dy=e.clientY-drag.lastY;if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>6)drag.moved=true;if(drag.moved){root.rotation.y+=dx*.012;root.rotation.x+=dy*.012;root.rotation.x=Math.max(-1.35,Math.min(1.35,root.rotation.x));}drag.lastX=e.clientX;drag.lastY=e.clientY;});
+  canvas.addEventListener('pointerup',e=>{if(!drag)return;const moved=drag.moved;drag=null;if(moved)return;const r=canvas.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(pickables,false);if(hits.length){const o=hits[0].object;document.getElementById('lab3d-name').textContent=o.userData.name;document.getElementById('lab3d-desc').textContent=o.userData.description;document.getElementById('lab3d-zh').textContent=o.userData.zh;pickables.forEach(m=>m.material.emissive?.setHex(0x000000));if(o.material.emissive)o.material.emissive.setHex(0x244c42);}});
+  canvas.addEventListener('pointercancel',()=>{drag=null;});
+  canvas.addEventListener('wheel',e=>{e.preventDefault();camera.position.z=Math.max(4,Math.min(13,camera.position.z+e.deltaY*.008));},{passive:false});
   function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
   new ResizeObserver(resize).observe(canvas);selectModel('respiratory');
   function animate(){requestAnimationFrame(animate);if(spin)root.rotation.y+=.003;controls.update();renderer.render(scene,camera);}animate();
