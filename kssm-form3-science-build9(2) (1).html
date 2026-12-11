@@ -574,6 +574,10 @@ Conclusion: a shorter distance means a shorter reaction time. 距离越短，反
 <button type="button" data-model="eye" aria-pressed="false">Human eye</button>
 <button type="button" data-model="ear" aria-pressed="false">Human ear</button>
 <button type="button" data-model="neuron" aria-pressed="false">Neuron</button>
+<button type="button" data-model="alveoli" aria-pressed="false">Alveoli &amp; gas exchange</button>
+<button type="button" data-model="stomata" aria-pressed="false">Stomata</button>
+<button type="button" data-model="tropisms" aria-pressed="false">Plant tropisms</button>
+<button type="button" data-model="gills" aria-pressed="false">Fish gills</button>
 </div>
 <div class="lab3d-wrap">
 <div>
@@ -1165,17 +1169,55 @@ if(canvas){
    for(let i=0;i<4;i++)sphere('Myelin sheath','The myelin sheath insulates the axon and helps impulses travel faster.','髓鞘：包围轴突，帮助神经冲动更快传导。',[1.0+i*.48,0,0],[.22,.18,.2],materials.white);
    tube([[2.8,0,0],[3.2,.2,0],[3.45,.48,0]],.055,materials.pink,'Axon terminal','Axon terminals pass signals to another cell across a synapse.','轴突末梢：把信号传递给突触另一侧的细胞。');
   }
-  const models={respiratory:{title:'Respiratory System',build:lungs},eye:{title:'Human Eye',build:eye},ear:{title:'Human Ear',build:ear},neuron:{title:'Neuron',build:neuron}};
-  function selectModel(id){activeModel=id;clear();models[id].build();camera.position.set(0,0,id==='neuron'?8:7.2);controls.target.set(0,0,0);controls.update();document.getElementById('lab3d-name').textContent=models[id].title;document.getElementById('lab3d-desc').textContent='Tap a structure in the 3D model to see its function.';document.getElementById('lab3d-zh').textContent='点击模型中的结构查看中文解释。';document.querySelectorAll('#lab3d-models button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.model===id)));}
+
+  function alveoli(){
+   // Alveolar sac clusters and surrounding capillary network (schematic, not to scale).
+   tube([[-2.6,0,0],[-1.7,0,0],[-.9,0,0]],.16,materials.white,'Bronchiole','A bronchiole carries air towards clusters of alveoli.','细支气管：把空气输送到肺泡群。');
+   const centers=[[-.55,.65,0],[.15,.8,0],[.85,.55,0],[-.7,-.15,0],[0,0,0],[.7,-.2,0],[-.4,-.85,0],[.35,-.9,0],[1.0,-.8,0]];
+   centers.forEach((p,i)=>sphere('Alveolus','An alveolus is a tiny air sac. Oxygen diffuses from the air into surrounding blood; carbon dioxide diffuses from blood into the alveolus.','肺泡：氧气从肺泡空气扩散进入血液；二氧化碳从血液扩散进入肺泡。',p,[.38,.34,.34],i%2?materials.pink:materials.red));
+   const loop=[[-1.1,1.25,.45],[-.1,1.5,.45],[.95,1.2,.45],[1.5,.35,.45],[1.35,-.75,.45],[.35,-1.45,.45],[-.8,-1.35,.45],[-1.5,-.5,.45],[-1.1,1.25,.45]];
+   tube(loop,.075,materials.blue,'Deoxygenated capillary','Blood arriving from the body has less oxygen and more carbon dioxide.','缺氧毛细血管：从身体回流的血液含氧较少、二氧化碳较多。');
+   tube([[-1.0,1.05,.58],[-.1,1.28,.58],[.95,1.0,.58],[1.32,.25,.58],[1.15,-.65,.58],[.25,-1.2,.58],[-.7,-1.12,.58],[-1.25,-.4,.58]],.055,materials.red,'Oxygenated capillary','After gas exchange, blood leaving the alveoli has gained oxygen.','含氧毛细血管：气体交换后，血液获得氧气。');
+   sphere('Oxygen diffusion','Oxygen moves down its concentration gradient from alveolar air into blood.','氧气扩散：沿浓度梯度从肺泡空气进入血液。',[0,1.8,.5],[.13,.13,.13],materials.teal);
+   sphere('Carbon dioxide diffusion','Carbon dioxide moves from blood into the alveolar air to be exhaled.','二氧化碳扩散：从血液进入肺泡，随后被呼出。',[.9,-1.7,.5],[.13,.13,.13],materials.gold);
+  }
+  function stomata(){
+   sphere('Guard cell (left)','Guard cells control the opening of a stoma. When they take in water and become turgid, the pore opens.','左保卫细胞：控制气孔开闭；吸水膨胀时，气孔打开。',[-.58,0,0],[.62,1.05,.28],materials.green);
+   sphere('Guard cell (right)','Guard cells control the opening of a stoma. Water loss makes them flaccid and the pore closes.','右保卫细胞：失水变松弛时，气孔关闭。',[.58,0,0],[.62,1.05,.28],materials.teal);
+   sphere('Stoma (pore)','The stoma is the pore between two guard cells. Carbon dioxide enters; oxygen and water vapour can leave.','气孔：位于两条保卫细胞之间；二氧化碳进入，氧气和水蒸气可离开。',[0,0,.24],[.2,.72,.12],materials.dark);
+   for(let i=0;i<6;i++){const y=-1.35+i*.52;tube([[-1.5,y,-.12],[1.5,y,-.12]],.018,materials.gold,'Epidermal cell boundary','Epidermal cells form the protective outer layer of the leaf.','表皮细胞边界：表皮构成叶片的保护外层。');}
+   sphere('Water entering guard cells','Water enters guard cells by osmosis, increasing their turgidity.','水进入保卫细胞：水通过渗透作用进入，使细胞膨胀。',[-1.25,1.35,.3],[.16,.16,.16],materials.blue);
+   sphere('Water vapour leaving','Water vapour can diffuse out through an open stoma during transpiration.','水蒸气散失：气孔打开时，水蒸气可通过气孔扩散出去。',[1.25,1.35,.3],[.16,.16,.16],materials.white);
+  }
+  function tropisms(){
+   tube([[0,-2.1,0],[0,-1.0,0],[0,0,0],[.25,1.0,0],[.85,1.85,0]],.12,materials.green,'Shoot','A shoot usually grows towards light (positive phototropism).','芽通常朝向光源生长，表现为向光性。');
+   tube([[0,-2.1,.05],[0,-1.0,.05],[-.12,-.2,.05],[-.18,-1.0,.05],[-.28,-1.9,.05]],.1,materials.gold,'Root','Roots usually grow downwards in response to gravity (positive gravitropism).','根通常顺着重力方向向下生长，表现为向地性。');
+   tube([[1.5,2.0,.2],[1.1,1.8,.2],[.7,1.6,.2]],.07,materials.gold,'Light direction','Light is the stimulus that causes a shoot to bend towards it.','光的方向：光是刺激，使芽向光弯曲生长。');
+   sphere('Auxin distribution','Auxin accumulates on the shaded side of a shoot, causing those cells to elongate more and the shoot to bend towards light.','生长素分布：芽的背光侧生长素较多，细胞伸长较快，使芽向光弯曲。',[-.85,.65,.15],[.2,.2,.2],materials.purple);
+   sphere('Root tip','The root tip detects gravity; unequal growth helps the root curve downwards.','根尖：感受重力，不均匀生长使根向下弯曲。',[-.28,-1.9,.12],[.18,.18,.18],materials.red);
+  }
+  function gills(){
+   tube([[-2.0,0,0],[-1.2,0,0],[-.7,0,0]],.2,materials.white,'Gill arch','The gill arch supports the gill filaments.','鳃弓：支撑鳃丝。');
+   for(let i=0;i<7;i++){
+    const x=-.45+i*.28;
+    tube([[x,0,0],[x-.12,.65,0],[x-.18,1.25,0]],.075,materials.pink,'Gill filament','Gill filaments provide a large surface area for gas exchange.','鳃丝：提供较大的气体交换表面积。');
+    for(let j=0;j<4;j++)sphere('Gill lamella','Lamellae are thin structures with many capillaries, giving a short diffusion distance.','鳃片：薄而含有许多毛细血管，缩短扩散距离。',[x-.2+j*.07,1.1-j*.34,.13],[.12,.2,.08],materials.red);
+   }
+   tube([[-.5,-.3,.25],[.2,-.55,.25],[1.0,-.35,.25],[1.5,.1,.25]],.07,materials.blue,'Blood flow (deoxygenated)','Blood flows through capillaries in the gills and gains oxygen from water.','缺氧血流：血液流经鳃部毛细血管，从水中获得氧气。');
+   tube([[1.5,.35,.3],[.8,.75,.3],[.1,.55,.3],[-.5,.35,.3]],.055,materials.red,'Blood flow (oxygenated)','Oxygenated blood leaves the gills and travels to the body.','含氧血流：血液离开鳃部并流向身体。');
+   tube([[-1.8,1.7,.2],[-.8,1.7,.2],[.3,1.7,.2],[1.5,1.7,.2]],.045,materials.teal,'Water flow','Water passes over the gill lamellae; oxygen diffuses into blood while carbon dioxide diffuses out.','水流：水流经鳃片，氧气扩散进入血液，二氧化碳扩散出去。');
+  }
+  const models={respiratory:{title:'Respiratory System',build:lungs},eye:{title:'Human Eye',build:eye},ear:{title:'Human Ear',build:ear},neuron:{title:'Neuron',build:neuron},alveoli:{title:'Alveoli & Gas Exchange',build:alveoli},stomata:{title:'Stomata',build:stomata},tropisms:{title:'Plant Tropisms',build:tropisms},gills:{title:'Fish Gills',build:gills}};
+  function selectModel(id){activeModel=id;clear();models[id].build();camera.position.set(0,0,(id==='neuron'||id==='tropisms')?8:7.2);controls.target.set(0,0,0);controls.update();document.getElementById('lab3d-name').textContent=models[id].title;document.getElementById('lab3d-desc').textContent='Tap a structure in the 3D model to see its function.';document.getElementById('lab3d-zh').textContent='点击模型中的结构查看中文解释。';document.querySelectorAll('#lab3d-models button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.model===id)));}
   document.querySelectorAll('#lab3d-models button').forEach(b=>b.addEventListener('click',()=>selectModel(b.dataset.model)));
-  document.getElementById('lab3d-reset').addEventListener('click',()=>{camera.position.set(0,0,activeModel==='neuron'?8:7.2);controls.target.set(0,0,0);controls.update();});
+  document.getElementById('lab3d-reset').addEventListener('click',()=>{camera.position.set(0,0,(activeModel==='neuron'||activeModel==='tropisms')?8:7.2);controls.target.set(0,0,0);controls.update();});
   document.getElementById('lab3d-spin').addEventListener('click',e=>{spin=!spin;e.currentTarget.setAttribute('aria-pressed',String(spin));e.currentTarget.textContent='Auto rotate: '+(spin?'On':'Off');});
   let down=null;canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};});
   canvas.addEventListener('pointerup',e=>{if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(moved>7)return;const r=canvas.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(pickables,false);if(hits.length){const o=hits[0].object;document.getElementById('lab3d-name').textContent=o.userData.name;document.getElementById('lab3d-desc').textContent=o.userData.description;document.getElementById('lab3d-zh').textContent=o.userData.zh;pickables.forEach(m=>m.material.emissive?.setHex(0x000000));if(o.material.emissive)o.material.emissive.setHex(0x244c42);}});
   function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
   new ResizeObserver(resize).observe(canvas);selectModel('respiratory');
   function animate(){requestAnimationFrame(animate);if(spin)root.rotation.y+=.003;controls.update();renderer.render(scene,camera);}animate();
-  statusEl.textContent='3D lab ready. Four interactive teaching models are available.';
+  statusEl.textContent='3D lab ready. Eight interactive teaching models are available.';
  }catch(err){console.error(err);statusEl.textContent='3D model could not load. This feature needs an internet connection to load the free Three.js library and a browser with WebGL support. The rest of the lessons remain available.';}
 }
 </script>
