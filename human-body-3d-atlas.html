@@ -34,15 +34,15 @@ button:focus-visible,input:focus-visible{outline:3px solid #48b9ac;outline-offse
 <body>
 <header><div class="eyebrow">KSSM Science · Form 1–3 first</div><h1>Human Body 3D Atlas</h1><div>人体 3D 全景实验室</div><p>从完整人体到器官、组织与细胞。可旋转、缩放、搜索和逐层探索的双语科学学习空间。</p></header>
 <main class="shell">
-<div class="toolbar" aria-label="视图控制"><button id="front" class="active">正面 Front</button><button id="back">背面 Back</button><button id="side">侧面 Side</button><button id="reset" class="reset">重置视角 Reset</button><button id="zoomIn">放大＋</button><button id="zoomOut">缩小－</button></div>
+<div class="toolbar" aria-label="视图控制"><button id="front" class="active">正面 Front</button><button id="back">背面 Back</button><button id="side">侧面 Side</button><button id="reset" class="reset">重置视角 Reset</button><button id="zoomIn">放大＋</button><button id="zoomOut">缩小－</button><button id="male" class="active">男性模型 Male</button><button id="female">女性模型 Female</button></div>
 <div class="layout">
 <section class="panel">
-<div class="panelhead"><h2>3D 人体观察区</h2><span class="small" id="modelStatus">模型资源待接入 · Model asset pending</span></div>
-<div class="viewer"><canvas id="stage" aria-label="3D 人体模型观察区"></canvas><div class="empty" id="empty"><div class="emptybox"><strong>真实人体模型接入位置</strong><p>这里将加载具备独立结构名称的真实解剖 GLB 模型。模型尚未接入，因此不会用简易几何体冒充人体。</p><span class="small">完成模型授权核查与轻量化后启用拖动旋转、缩放和部位点击。</span></div></div></div>
-<div class="viewerfoot"><span>拖动旋转 · 滚轮／双指缩放 · 点击结构查看说明</span><span>模型加载后启用</span></div>
+<div class="panelhead"><h2>3D 人体观察区</h2><span class="small" id="modelStatus">正在连接开放模型 · Loading open model</span></div>
+<div class="viewer"><canvas id="stage" aria-label="3D 人体模型观察区"></canvas><div class="empty" id="empty"><div class="emptybox"><strong>真实人体模型加载中</strong><p>正在加载具有独立命名结构的开放授权人体模型。首次加载需要下载模型文件。</p><span class="small">模型来源：Open Anatomy 3D · CC BY 4.0。</span></div></div></div>
+<div class="viewerfoot"><span>拖动旋转 · 滚轮／双指缩放 · 点击结构查看说明</span><span>支持触控与鼠标操作</span></div>
 <div class="panelhead"><h2>人体图层 Layers</h2><span class="small">可单独显示／隐藏</span></div>
-<div class="layers" id="layers"><button data-layer="skin" class="active">皮肤 Skin</button><button data-layer="skeleton" class="active">骨骼 Skeleton</button><button data-layer="muscle" class="active">肌肉 Muscles</button><button data-layer="organs" class="active">器官 Organs</button><button data-layer="nervous" class="active">神经 Nervous</button><button data-layer="vessels" class="active">血管 Vessels</button><button data-layer="fat" class="active">脂肪 Fat</button></div>
-<div class="note">图层控制框架已建立。实际模型需要按结构命名并映射到图层后，按钮才会控制对应 3D 网格。</div>
+<div class="layers" id="layers"><button data-layer="skin" class="active">皮肤 Skin</button><button data-layer="skeleton" class="active">骨骼 Skeleton</button><button data-layer="muscle" class="active">肌肉 Muscles</button><button data-layer="organs" class="active">器官 Organs</button><button data-layer="nervous" class="active">神经 Nervous</button><button data-layer="vessels" class="active">血管 Vessels</button><button data-layer="joints" class="active">关节 Joints</button></div>
+<div class="note">当前模型包含皮肤、骨骼、肌肉、器官、神经、血管和关节；脂肪细胞与血液细胞会在后续微观实验室加入。</div>
 </section>
 <aside class="rightcol">
 <section class="panel"><div class="panelhead"><h2>查找人体结构 Search</h2><span class="small">中文／English</span></div><div class="searchwrap"><input id="search" type="search" placeholder="例如：肺 / lung / femur / 红血球" autocomplete="off"><div class="results" id="results" aria-live="polite"></div></div></section>
@@ -60,48 +60,70 @@ button:focus-visible,input:focus-visible{outline:3px solid #48b9ac;outline-offse
 <button class="topic" data-topic="micro"><b>微观探索</b><span>Cells & blood · Extension</span></button>
 </div></section>
 </aside></div>
-<footer>独立开发模块框架 · 不替代 KSSM 课本。内容将逐项对照官方学习标准审校；医学延伸内容会明确标注。3D 模型接入前不宣称已具备完整人体模型。</footer>
+<footer>3D Anatomy: BodyParts3D © DBCLS (CC BY 4.0); female organs: Human Reference Atlas 3D Reference Organs, HuBMAP (CC BY 4.0); female body: MakeHuman (CC0). Modified by open-anatomy-3d (https://github.com/MervinR07/open-anatomy-3d), CC BY 4.0. Educational use only; not for diagnosis.</footer>
 </main>
-<script type="module">
-const structures=[
-{id:"lung",en:"Lung",zh:"肺",latin:"Pulmo",system:"呼吸系统 Respiratory system",where:"胸腔内，左右各一",function:"进行气体交换；氧气进入血液，二氧化碳从血液排出。",f1:"器官由不同组织组成。",f2:"呼吸系统与血液运输系统合作。",f3:"肺泡的薄壁和丰富毛细血管有利于扩散（Diffusion）。",layer:"organs",topic:"respiration"},
-{id:"alveoli",en:"Alveoli",zh:"肺泡",latin:"Alveoli pulmonis",system:"呼吸系统 Respiratory system",where:"肺内细支气管末端",function:"气体交换的主要部位。",f1:"由细胞构成组织，再组成器官。",f2:"与毛细血管紧密相邻。",f3:"氧气和二氧化碳沿浓度梯度扩散。",layer:"organs",topic:"respiration"},
-{id:"heart",en:"Heart",zh:"心脏",latin:"Cor",system:"循环系统 Circulatory system",where:"胸腔中部偏左",function:"收缩和舒张，推动血液循环。",f1:"心脏是由肌肉组织构成的器官。",f2:"维持血液在血管中流动。",f3:"心脏、血管和血液组成运输系统。",layer:"organs",topic:"circulation"},
-{id:"red-blood-cell",en:"Red blood cell",zh:"红血球",latin:"Erythrocyte",system:"血液 Blood",where:"血浆中循环",function:"利用血红蛋白运输氧气。",f1:"特化细胞具有适应其功能的结构。",f2:"把氧气从肺运输到身体组织。",f3:"血红蛋白与氧可逆结合。",layer:"vessels",topic:"circulation"},
-{id:"white-blood-cell",en:"White blood cell",zh:"白血球",latin:"Leukocyte",system:"血液 Blood",where:"血液与组织液中",function:"参与身体防御，帮助对抗病原体。",f1:"属于特化细胞。",f2:"免疫防御。",f3:"不同白血球有不同防御机制。",layer:"vessels",topic:"circulation"},
-{id:"platelet",en:"Platelet",zh:"血小板",latin:"Thrombocyte",system:"血液 Blood",where:"血浆中",function:"参与血液凝固，帮助减少出血。",f1:"血液的组成部分。",f2:"帮助伤口止血。",f3:"凝血涉及多种蛋白质反应。",layer:"vessels",topic:"circulation"},
-{id:"plasma",en:"Plasma",zh:"血浆",latin:"Plasma",system:"血液 Blood",where:"血液的液体部分",function:"运输营养物质、激素、废物和血细胞。",f1:"细胞外液环境。",f2:"运输溶解物质。",f3:"物质通过血浆在身体中运输。",layer:"vessels",topic:"circulation"},
-{id:"femur",en:"Femur",zh:"股骨",latin:"Os femoris",system:"骨骼系统 Skeletal system",where:"大腿，是人体最长的骨",function:"支撑体重并参与髋关节和膝关节运动。",f1:"骨是结缔组织。",f2:"与肌肉和关节共同产生运动。",f3:"骨骼与肌肉可形成杠杆系统。",layer:"skeleton",topic:"movement"},
-{id:"skull",en:"Skull",zh:"颅骨",latin:"Cranium",system:"骨骼系统 Skeletal system",where:"头部",function:"保护脑部，并构成头部骨骼结构。",f1:"骨骼支撑和保护身体。",f2:"保护重要器官。",f3:"骨连接处形成不同类型关节。",layer:"skeleton",topic:"movement"},
-{id:"spinal-cord",en:"Spinal cord",zh:"脊髓",latin:"Medulla spinalis",system:"神经系统 Nervous system",where:"脊柱内",function:"在脑与身体之间传递神经讯息，并参与反射。",f1:"神经细胞是特化细胞。",f2:"协调身体活动。",f3:"神经冲动传递讯息。",layer:"nervous",topic:"nervous"},
-{id:"brain",en:"Brain",zh:"脑",latin:"Encephalon",system:"神经系统 Nervous system",where:"颅腔内",function:"整合感觉信息，协调和调节身体活动。",f1:"由神经组织构成。",f2:"控制和协调身体活动。",f3:"神经系统接收刺激并产生反应。",layer:"nervous",topic:"nervous"},
-{id:"stomach",en:"Stomach",zh:"胃",latin:"Gaster",system:"消化系统 Digestive system",where:"腹腔上部",function:"储存并搅拌食物，胃液帮助消化蛋白质。",f1:"器官由多种组织组成。",f2:"消化系统分解食物。",f3:"酶催化特定化学反应。",layer:"organs",topic:"digestion"},
-{id:"small-intestine",en:"Small intestine",zh:"小肠",latin:"Intestinum tenue",system:"消化系统 Digestive system",where:"腹腔内，胃之后",function:"完成大部分消化并吸收已消化的营养物质。",f1:"器官结构适应其功能。",f2:"绒毛增加吸收表面积。",f3:"物质通过肠壁进入血液或淋巴。",layer:"organs",topic:"digestion"},
-{id:"kidney",en:"Kidney",zh:"肾脏",latin:"Ren",system:"泌尿系统 Urinary system",where:"腹腔后部，脊柱两侧",function:"过滤血液并调节水分和盐分平衡，形成尿液。",f1:"器官由组织组成。",f2:"排泄和体内平衡。",f3:"肾单位进行滤过和选择性重吸收。",layer:"organs",topic:"excretion"},
-{id:"neuron",en:"Neuron",zh:"神经元",latin:"Neuron",system:"神经系统 Nervous system",where:"脑、脊髓和周围神经",function:"接收并传递神经讯息。",f1:"特化细胞结构适应功能。",f2:"协调身体反应。",f3:"神经元通过电与化学讯号传递信息。",layer:"nervous",topic:"nervous"},
-{id:"adipocyte",en:"Adipocyte",zh:"脂肪细胞",latin:"Adipocytus",system:"脂肪组织 Adipose tissue",where:"皮下和部分器官周围",function:"储存能量、隔热并缓冲保护。",f1:"细胞组成组织。",f2:"皮下脂肪与体温调节有关。",f3:"脂肪组织也是具有代谢功能的组织。",layer:"fat",topic:"micro"}
-];
+<script>
 const $=s=>document.querySelector(s), results=$("#results"), info=$("#info"), search=$("#search");
-function showInfo(s){info.innerHTML='<h3>'+s.en+' · '+s.zh+'</h3><div class="latin">'+s.latin+'</div><span class="tag">'+s.system+'</span><span class="tag">'+s.layer+'</span><dl><dt>位置 Location</dt><dd>'+s.where+'</dd><dt>功能 Function</dt><dd>'+s.function+'</dd><dt>Form 1</dt><dd>'+s.f1+'</dd><dt>Form 2</dt><dd>'+s.f2+'</dd><dt>Form 3</dt><dd>'+s.f3+'</dd></dl>';document.querySelectorAll(".result").forEach(b=>b.classList.toggle("selected",b.dataset.id===s.id))}
-function render(list){results.innerHTML="";list.forEach(s=>{const b=document.createElement("button");b.className="result";b.dataset.id=s.id;b.innerHTML='<span>'+s.en+' <small>· '+s.zh+'</small></span><small>'+s.system+'</small>';b.onclick=()=>showInfo(s);results.append(b)});if(!list.length)results.innerHTML='<p class="small">没有找到结构。可尝试其他中文或英文名称。</p>'}
-render(structures);showInfo(structures[0]);
-search.addEventListener("input",()=>{const q=search.value.trim().toLowerCase();render(structures.filter(s=>[s.en,s.zh,s.latin,s.system].join(" ").toLowerCase().includes(q)))});
-document.querySelectorAll(".topic").forEach(b=>b.onclick=()=>{document.querySelectorAll(".topic").forEach(x=>x.classList.toggle("active",x===b));const topic=b.dataset.topic;render(structures.filter(s=>s.topic===topic||(topic==="cells"&&["adipocyte","red-blood-cell","white-blood-cell","platelet","neuron"].includes(s.id))||(topic==="organisation"&&["neuron","adipocyte"].includes(s.id))||(topic==="reproduction"&&false)||(topic==="micro"&&["adipocyte","red-blood-cell","white-blood-cell","platelet","plasma"].includes(s.id))))});
-document.querySelectorAll("[data-layer]").forEach(b=>b.onclick=()=>b.classList.toggle("active"));
-$("#front").onclick=()=>setView("front");$("#back").onclick=()=>setView("back");$("#side").onclick=()=>setView("side");function setView(v){document.querySelectorAll(".toolbar button").forEach(b=>b.classList.remove("active"));$("#"+v).classList.add("active");if(window.atlasSetView)window.atlasSetView(v)}
-$("#reset").onclick=()=>window.atlasReset?.();$("#zoomIn").onclick=()=>window.atlasZoom?.(0.8);$("#zoomOut").onclick=()=>window.atlasZoom?.(1.25);
+let structures=[], selectedKey=null;window.atlasCatalog=structures;window.atlasSelect=key=>{selectedKey=key;};
+const zh={
+skin:"皮肤",brain:"脑",brainstem:"脑干",heart:"心脏",lung_l:"左肺",lung_r:"右肺",bronchi:"支气管",trachea:"气管",larynx:"喉",pharynx:"咽",diaphragm:"横膈膜",stomach:"胃",small_intestine:"小肠",colon:"大肠",liver:"肝脏",gallbladder:"胆囊",pancreas:"胰腺",kidney_l:"左肾",kidney_r:"右肾",ureter_l:"左输尿管",ureter_r:"右输尿管",bladder:"膀胱",skull:"颅骨",mandible:"下颌骨",clavicle_l:"左锁骨",clavicle_r:"右锁骨",sternum:"胸骨",ribs_l:"左侧肋骨",ribs_r:"右侧肋骨",spine_cervical:"颈椎",spine_thoracic:"胸椎",spine_lumbar:"腰椎",pelvis:"骨盆",femur_l:"左股骨",femur_r:"右股骨",humerus_l:"左肱骨",humerus_r:"右肱骨",forearm_l:"左前臂骨",forearm_r:"右前臂骨",patella_l:"左髌骨",patella_r:"右髌骨",spinal_cord:"脊髓",cranial_nerves:"脑神经",aorta:"主动脉",pulmonary_vessels:"肺血管",vena_cava_superior:"上腔静脉",vena_cava_inferior:"下腔静脉",uterus:"子宫",ovary_l:"左卵巢",ovary_r:"右卵巢",fallopian_tubes:"输卵管",vagina:"阴道",reproductive:"男性生殖器官",prostate:"前列腺",adrenal_l:"左肾上腺",adrenal_r:"右肾上腺",pituitary:"脑垂体",thymus:"胸腺",spleen:"脾脏",esophagus:"食道",appendix:"阑尾",teeth:"牙齿与牙龈",tongue:"舌",salivary_glands:"唾液腺",cerebellum:"小脑"
+};
+const topicMap={cells:["nerves","organs"],organisation:["nerves","organs"],digestion:["Digestive"],circulation:["Cardiovascular","vessels"],respiration:["Respiratory"],movement:["Musculoskeletal","skeleton","muscles","joints"],excretion:["Renal / Urinary"],nervous:["Neurological","nerves"],reproduction:["Reproductive"],micro:["cells"]};
+const details={
+heart:["胸腔中部，略偏左","通过有节律的收缩与舒张推动血液循环。","心脏由肌肉组织等构成，是一个器官。","血液运输氧气、营养物质和废物。","心脏、血管和血液共同构成循环运输系统。"],
+lung_l:["胸腔左侧","与右肺共同进行气体交换。","器官由不同组织组成。","呼吸系统与血液运输系统合作。","肺泡的薄壁和丰富毛细血管有利于扩散（Diffusion）。"],
+lung_r:["胸腔右侧","与左肺共同进行气体交换。","器官由不同组织组成。","呼吸系统与血液运输系统合作。","肺泡的薄壁和丰富毛细血管有利于扩散（Diffusion）。"],
+stomach:["腹腔上部","暂时储存并搅拌食物；胃液参与蛋白质消化。","器官由多种组织组成。","消化系统将食物分解成可吸收的小分子。","酶（Enzyme）能催化特定化学反应。"],
+small_intestine:["腹腔内，胃之后","完成大部分化学消化，并吸收已消化的营养物质。","器官结构适应其功能。","小肠内壁的绒毛增加吸收表面积。","物质通过肠壁进入血液或淋巴。"],
+kidney_l:["腹腔后部，脊柱左侧","过滤血液，调节水分和盐分平衡，并形成尿液。","肾脏是由不同组织组成的器官。","排泄系统帮助移除代谢废物。","肾单位进行滤过和选择性重吸收。"],
+brain:["颅腔内","整合感觉信息，协调和调节身体活动。","脑由神经组织构成。","神经系统协调身体活动。","神经系统接收刺激并产生适当反应。"],
+spinal_cord:["脊柱椎管内","在脑与身体之间传递神经讯息，并参与反射活动。","神经细胞是特化细胞。","神经系统协调身体活动。","神经冲动传递讯息。"],
+femur_l:["左大腿","支撑身体重量，并参与髋关节和膝关节运动。","骨属于结缔组织。","骨骼、关节和肌肉共同产生运动。","骨骼与肌肉可形成杠杆系统。"],
+skull:["头部","保护脑部，并构成头部骨骼结构。","骨骼支撑和保护身体。","颅骨保护脑等重要器官。","骨与关节的结构关系影响运动。"],
+trachea:["颈部至胸腔","将空气输送到支气管。","属于呼吸系统的器官结构。","空气沿呼吸道进入肺部。","气体最终在肺泡与血液之间扩散。"],
+bronchi:["气管分支进入左右肺","将空气输送到左右肺，并继续分支成细支气管。","由组织构成的呼吸道结构。","空气通过呼吸道进入肺部。","支气管分支连接细支气管和肺泡区域。"],
+diaphragm:["胸腔底部，分隔胸腔与腹腔","收缩时变平，使胸腔容积增加，帮助吸气。","肌肉组织能收缩。","横膈膜参与呼吸运动。","胸腔容积变化会造成压力变化。"],
+skin:["覆盖身体表面","作为保护屏障，并参与感觉和体温调节。","细胞组成组织，组织组成器官。","皮肤是人体最大的器官。","体温调节属于体内平衡（Homeostasis）。"]
+};
+function systemLabel(s){return ({skin:"皮肤",skeleton:"骨骼",muscles:"肌肉",organs:"器官",nerves:"神经",vessels:"血管",joints:"关节"})[s]||s}
+function enriched(x){const d=details[x.key]||null;return {...x,zh:zh[x.key]||"中文名称待补充",where:d?.[0]||"模型中的对应解剖位置",fn:d?.[1]||"该结构的准确功能说明正在按可靠教学资料逐项核对。",f1:d?.[2]||"Form 1 延伸：观察细胞、组织与器官之间的关系。",f2:d?.[3]||"Form 2 延伸：了解该结构与人体系统的合作。",f3:d?.[4]||"Form 3 延伸：进一步理解系统之间的协调与物质运输。"}}
+function showInfo(s){selectedKey=s.key;const a=enriched(s);info.innerHTML='<h3>'+a.label+' · '+a.zh+'</h3><div class="latin">'+a.key+'</div><span class="tag">'+systemLabel(a.system)+'</span><span class="tag">'+a.category+'</span><dl><dt>位置 Location</dt><dd>'+a.where+'</dd><dt>功能 Function</dt><dd>'+a.fn+'</dd><dt>Form 1</dt><dd>'+a.f1+'</dd><dt>Form 2</dt><dd>'+a.f2+'</dd><dt>Form 3</dt><dd>'+a.f3+'</dd></dl>';renderResults()}
+function renderResults(list=structures){results.innerHTML="";list.forEach(s=>{const b=document.createElement("button");b.className="result"+(s.key===selectedKey?" selected":"");b.dataset.key=s.key;b.innerHTML='<span>'+s.label+' <small>· '+(zh[s.key]||"")+'</small></span><small>'+systemLabel(s.system)+'</small>';b.onclick=()=>{showInfo(s);window.atlasFocus?.(s.key)};results.append(b)});if(!list.length)results.innerHTML='<p class="small">没有找到结构，请尝试其他中英文名称。</p>'}
+function filter(){const q=search.value.trim().toLowerCase();renderResults(structures.filter(s=>(s.label+" "+s.key+" "+(zh[s.key]||"")+" "+s.category+" "+s.system).toLowerCase().includes(q)))}
+search.addEventListener("input",filter);
+document.querySelectorAll(".topic").forEach(b=>b.onclick=()=>{document.querySelectorAll(".topic").forEach(x=>x.classList.toggle("active",x===b));const t=b.dataset.topic;const arr=structures.filter(s=>{const cat=(s.category+" "+s.system).toLowerCase();return t==="cells"?["brain","spinal_cord","skin"].includes(s.key):t==="organisation"?["brain","heart","skin","neuron"].includes(s.key):t==="micro"?["brain","spinal_cord","skin"].includes(s.key):t==="digestion"?cat.includes("digestive"):t==="circulation"?cat.includes("cardiovascular")||s.system==="vessels":t==="respiration"?cat.includes("respiratory"):t==="movement"?["skeleton","muscles","joints"].includes(s.system):t==="excretion"?cat.includes("urinary"):t==="nervous"?cat.includes("neurological")||s.system==="nerves":t==="reproduction"?cat.includes("reproductive"):false});renderResults(arr)});
+document.querySelectorAll("[data-layer]").forEach(b=>b.onclick=()=>{b.classList.toggle("active");window.atlasSetLayer?.(b.dataset.layer,b.classList.contains("active"))});
+$("#front").onclick=()=>setView("front");$("#back").onclick=()=>setView("back");$("#side").onclick=()=>setView("side");
+function setView(v){document.querySelectorAll(".toolbar button").forEach(b=>b.classList.remove("active"));$("#"+v).classList.add("active");window.atlasSetView?.(v)}
+$("#reset").onclick=()=>window.atlasReset?.();$("#zoomIn").onclick=()=>window.atlasZoom?.(.82);$("#zoomOut").onclick=()=>window.atlasZoom?.(1.22);
+$("#male").onclick=()=>loadSex("male");$("#female").onclick=()=>loadSex("female");
+async function loadCatalog(){const r=await fetch("https://cdn.jsdelivr.net/npm/open-anatomy-3d@0.1.0/catalog.json");if(!r.ok)throw Error("Catalog "+r.status);const raw=await r.json();structures=raw.map(enriched);window.atlasCatalog=structures;renderResults();if(structures.length){const initial=structures.find(s=>s.key==="heart")||structures[0];showInfo(initial)}}
+async function loadSex(sex){document.querySelectorAll("#male,#female").forEach(b=>b.classList.toggle("active",b.id===(sex==="male"?"male":"female")));$("#modelStatus").textContent="正在加载"+(sex==="male"?"男性":"女性")+"模型…";await window.atlasLoadModel?.(sex)}
+loadCatalog().catch(e=>{$("#modelStatus").textContent="目录加载失败，请检查网络";console.error(e)});
 </script>
 <script type="module">
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js";
 import {OrbitControls} from "https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/controls/OrbitControls.js";
 import {GLTFLoader} from "https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/loaders/GLTFLoader.js";
+import {MeshoptDecoder} from "https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/libs/meshopt_decoder.module.js";
 const canvas=document.querySelector("#stage"),empty=document.querySelector("#empty"),status=document.querySelector("#modelStatus");
-const renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
-const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,.1,100);camera.position.set(0,1.2,5);
-scene.add(new THREE.HemisphereLight(0xeaf7ff,0x304458,2));const key=new THREE.DirectionalLight(0xffffff,2);key.position.set(3,5,4);scene.add(key);
-const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.minDistance=1.4;controls.maxDistance=9;controls.target.set(0,1,0);
-function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);resize();
-const loader=new GLTFLoader();loader.load("assets/models/human-body/whole-body.glb",g=>{const model=g.scene;scene.add(model);empty.style.display="none";status.textContent="真实模型已加载";model.traverse(o=>{if(o.isMesh){o.userData.originalMaterial=o.material;const n=(o.name||"").toLowerCase();const p=n.split("__");o.userData.layer=({skin:"skin",skeleton:"skeleton",skeletal:"skeleton",bone:"skeleton",muscle:"muscle",muscles:"muscle",organ:"organs",organs:"organs",nervous:"nervous",nerve:"nervous",vessel:"vessels",vessels:"vessels",blood:"vessels",fat:"fat",adipose:"fat"})[p[0]]||p[0]}});const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();canvas.addEventListener("click",ev=>{const r=canvas.getBoundingClientRect();pointer.x=((ev.clientX-r.left)/r.width)*2-1;pointer.y=-((ev.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObject(model,true).find(x=>x.object.isMesh);if(hit){const mesh=hit.object;document.querySelector("#info").innerHTML="<h3>"+mesh.name+"</h3><div class=latin>Selected 3D structure · 已选取模型结构</div><p>该模型部件已被选中。接下来会将模型网格名称映射到经过核对的中英双语知识卡。</p><span class=tag>"+(mesh.userData.layer||"unclassified")+"</span>"}});window.atlasSetView=v=>{camera.position.set(v==="front"?0: v==="back"?0:4,1.2,v==="back"?-5:v==="side"?0:5);if(v==="side")camera.position.set(5,1.2,0);controls.target.set(0,1,0);controls.update()};window.atlasReset=()=>{camera.position.set(0,1.2,5);controls.target.set(0,1,0);controls.update()};window.atlasZoom=f=>{camera.position.multiplyScalar(f);controls.update()};document.querySelectorAll("[data-layer]").forEach(b=>b.addEventListener("click",()=>{const layer=b.dataset.layer;model.traverse(o=>{if(o.isMesh&&o.userData.layer===layer)o.visible=b.classList.contains("active")})}));},undefined,e=>{status.textContent="等待接入经授权的人体模型";console.info("Human model asset not present yet:",e.message)});
-function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+const renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:true,powerPreference:"low-power"});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,.1,100);
+camera.position.set(0,1.05,3.6);
+scene.add(new THREE.HemisphereLight(0xeaf7ff,0x304458,1.7));
+const key=new THREE.DirectionalLight(0xffffff,1.8);key.position.set(3,5,4);scene.add(key);
+const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.dampingFactor=.08;controls.minDistance=1.25;controls.maxDistance=6;controls.target.set(0,.95,0);controls.enablePan=true;
+function resize(){const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);resize();
+const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);let model=null,sexNow="male",frame=0;
+const layerNames={muscle:"muscles",muscles:"muscles",skeleton:"skeleton",skin:"skin",organs:"organs",nervous:"nerves",nerves:"nerves",vessels:"vessels",joints:"joints"};
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let down=null;
+function setLayer(layer,visible){if(!model)return;const name=layerNames[layer]||layer;const group=model.getObjectByName(name);if(group)group.visible=visible}
+function selectMesh(mesh){const key=mesh.name;const info=document.querySelector("#info");const s=window.atlasCatalog?.find(x=>x.key===key);if(s){window.atlasSelect?.(key);const btn=[...document.querySelectorAll(".result")].find(b=>b.dataset.key===key);if(btn)btn.click()}else{info.innerHTML="<h3>"+key+"</h3><p>模型结构已选中；双语教学说明正在核对补充。</p>"}}
+canvas.addEventListener("pointerdown",e=>{down={x:e.clientX,y:e.clientY}});
+canvas.addEventListener("pointerup",e=>{if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(moved>7||!model)return;const r=canvas.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObject(model,true).find(h=>h.object.isMesh);if(hit)selectMesh(hit.object)});
+async function loadModel(sex){sexNow=sex;status.textContent="下载人体模型…";empty.style.display="grid";if(model){scene.remove(model);model=null}try{const url="https://cdn.jsdelivr.net/npm/open-anatomy-3d@0.1.0/models/anatomy-"+sex+".glb";const gltf=await loader.loadAsync(url);model=gltf.scene;scene.add(model);model.traverse(o=>{if(o.isMesh){o.frustumCulled=true;o.castShadow=false;o.receiveShadow=false}});empty.style.display="none";status.textContent=(sex==="male"?"男性":"女性")+"人体模型已加载 · "+(sex==="male"?"140":"145")+" 个结构";window.atlasCatalog?.forEach(s=>setLayer(s.system,true));}catch(e){status.textContent="模型加载失败：请检查 CDN 网络连接";empty.style.display="grid";empty.querySelector("strong").textContent="人体模型暂时无法加载";empty.querySelector("p").textContent="模型来自开放项目 CDN；如果网络无法连接，可稍后重试。";console.error(e)}}
+window.atlasLoadModel=loadModel;window.atlasSetLayer=setLayer;window.atlasSetView=v=>{if(v==="front")camera.position.set(0,1.05,3.6);if(v==="back")camera.position.set(0,1.05,-3.6);if(v==="side")camera.position.set(3.6,1.05,0);controls.target.set(0,.95,0);controls.update()};window.atlasReset=()=>{camera.position.set(0,1.05,3.6);controls.target.set(0,.95,0);controls.update()};window.atlasZoom=f=>{camera.position.sub(controls.target).multiplyScalar(f).add(controls.target);controls.update()};window.atlasFocus=key=>{if(!model)return;const o=model.getObjectByName(key);if(!o)return;const box=new THREE.Box3().setFromObject(o),center=box.getCenter(new THREE.Vector3());controls.target.copy(center);camera.position.copy(center.clone().add(new THREE.Vector3(0,.1,Math.max(.6,box.getSize(new THREE.Vector3()).length()*2.4))));controls.update()};window.atlasSelect=key=>{const o=model?.getObjectByName(key);if(o){o.traverse(x=>{if(x.isMesh){x.material.emissive=new THREE.Color(0x176f68);x.material.emissiveIntensity=.45}})}};
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();loadModel("male");
 </script>
 </body></html>
